@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FUTURE MART | Ирээдүйн Дэлгүүр</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0a0a0a;
+            --secondary: #111111;
+            --accent: #00f0ff;
+            --accent-glow: rgba(0, 240, 255, 0.3);
+            --text: #e0e0e0;
+            --text-dim: #888888;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated background grid */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-grid::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.08) 0%, transparent 60%);
+        }
+
+        /* Floating particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-shadow: 0 0 20px var(--accent-glow);
+            letter-spacing: 4px;
+        }
+
+        .logo span {
+            color: #fff;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-dim);
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .nav-links a:hover::after,
+        .nav-links a.active::after {
+            width: 100%;
+        }
+
+        /* Main content */
+        .content {
+            position: relative;
+            z-index: 10;
+            padding-top: 80px;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 40px 50px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 8px 24px;
+            border: 1px solid var(--accent);
+            border-radius: 50px;
+            color: var(--accent);
+            font-size: 0.85rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px var(--accent-glow); }
+            50% { box-shadow: 0 0 30px var(--accent-glow), 0 0 60px var(--accent-glow); }
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 15px 50px;
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--accent);
+            transition: left 0.3s ease;
+            z-index: -1;
+        }
+
+        .btn:hover {
+            color: var(--primary);
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        .btn:hover::before {
+            left: 0;
+        }
+
+        /* Featured Products */
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-dim);
+            margin-bottom: 50px;
+            font-size: 1.1rem;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .product-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .product-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px var(--accent-glow);
+        }
+
+        .product-card:hover::before {
+            opacity: 1;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(0, 240, 255, 0.1) 50%, transparent 60%);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .product-info {
+            padding: 25px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .product-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--accent);
+            border-radius: 20px;
+            color: var(--accent);
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .product-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 8px;
+        }
+
+        .product-desc {
+            color: var(--text-dim);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .product-price span {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            text-decoration: line-through;
+            margin-left: 10px;
+        }
+
+        /* Gallery */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            aspect-ratio: 1;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gallery-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--accent-glow);
+            transform: scale(1.05);
+        }
+
+        .gallery-item .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.9));
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover .overlay {
+            transform: translateY(0);
+        }
+
+        .overlay h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+
+        /* Contact */
+        .contact-container {
+            max-width: 800px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+        .contact-info h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-item:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .contact-item .icon {
+            font-size: 1.5rem;
+        }
+
+        .contact-form {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid var(--glass-border);
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        footer .logo {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            .nav-links {
+                gap: 20px;
+            }
+
+            .nav-links a {
+                font-size: 0.8rem;
+            }
+
+            .page {
+                padding: 20px;
+            }
+
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-grid"></div>
+    <div class="particles" id="particles"></div>
+
+    <nav>
+        <div class="logo">FUTURE<span>MART</span></div>
+        <ul class="nav-links">
+            <li><a href="#" class="active" onclick="showPage('home')">Нүүр</a></li>
+            <li><a href="#" onclick="showPage('products')">Бараа</a></li>
+            <li><a href="#" onclick="showPage('gallery')">Цомог</a></li>
+            <li><a href="#" onclick="showPage('contact')">Холбогдох</a></li>
+        </ul>
+    </nav>
+
+    <div class="content">
+        <!-- HOME PAGE -->
+        <div id="home" class="page active">
+            <div class="hero">
+                <div class="hero-badge">🚀 Ирээдүйн технологи</div>
+                <h1>ИРЭЭДҮЙ<br>ЭХЭЛЖ БАЙНА</h1>
+                <p>Хамгийн шинэлэг технологийн бүтээгдэхүүнүүдийг нэг дороос. Технологи таны амьдралыг өөрчилнө.</p>
+                <a href="#" class="btn" onclick="showPage('products')">Бараа харах →</a>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 50px;">🔥 Онцлох Бараа</h2>
+            <p class="section-subtitle">Хамгийн эрэлттэй бүтээгдэхүүнүүд</p>
+
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-image">⌚</div>
+                    <div class="product-info">
+                        <span class="product-tag">Шинэ</span>
+                        <h3 class="product-name">Quantum Watch X</h3>
+                        <p class="product-desc">Голограф дэлгэцтэй ухаалаг цаг. Биеийн бүх үзүүлэлтийг хянах боломжтой.</p>
+                        <div class="product-price">₮2,499,000 <span>₮2,999,000</span></div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-image">🎧</div>
+                    <div class="product-info">
+                        <span class="product-tag">Хит</span>
+                        <h3 class="product-name">Neural Pods Pro</h3>
+                        <p class="product-desc">Тархины долгионыг уншдаг чихэвч. Бодлоороо удирдах технологи.</p>
+                        <div class="product-price">₮1,899,000 <span>₮2,199,000</span></div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-image">👓</div>
+                    <div class="product-info">
+                        <span class="product-tag">Хязгаарлагдмал</span>
+                        <h3 class="product-name">Vision AR Glass</h3>
+                        <p class="product-desc">Дэлхийг өөрчлөх AR шил. Бодит байдал + виртуал ертөнц.</p>
+                        <div class="product-price">₮3,999,000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCTS PAGE -->
+        <div id="products" class="page">
+            <h2 class="section-title">🛒 Бүх Бараа</h2>
+            <p class="section-subtitle">Ирээдүйн технологийн бүтээгдэхүүнүүд</p>
+
+            <div class="products-grid">
+                <div class="product-card">
+                    <div class="product-image">⌚</div>
+                    <div class="product-info">
+                        <span class="product-tag">Шинэ</span>
+                        <h3 class="product-name">Quantum Watch X</h3>
+                        <p class="product-desc">Голограф дэлгэц, биеийн үзүүлэлт хянах, 30 хоногийн батарей.</p>
+                        <div class="product-price">₮2,499,000 <span>₮2,999,000</span></div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-image">🎧</div>
+                    <div class="product-info">
+                        <span class="product-tag">Хит</span>
+                        <h3 class="product-name">Neural Pods Pro</h3>
+                        <p class="product-desc">Тархины долгион унших, дуу чимээг 99% бууруулах.</p>
+                        <div class="product-price">₮1,899,000 <span>₮2,199,000</span></div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-image">👓</div>
+                    <div class="product-info">
+                        <span class="product-tag">Хязгаарлагдмал</span>
+                        <h3 class="product-name">Vision AR Glass</h3>
+                        <p class="product-desc">8K AR дэлгэц, бодит байдлыг өргөтгөх.</p>
+                        <div class="product-price">₮3,999,000</div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-image">🤖</div>
+                    <div class="product-info">
+                        <span class="product-tag">Шинэ</span>
+                        <h3 class="product-name">HomeBot Assistant</h3>
+                        <p class="product-desc">AI туслах робот. Гэрээ удирдах, хамгаалах, цэвэрлэх.</p>
+                        <div class="product-price">₮5,499,000</div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-image">💻</div>
+                    <div class="product-info">
+                        <span class="product-tag">Топ</span>
+                        <h3 class="product-name">Quantum Laptop Z</h3>
+                        <p class="product-desc">Квант процессортой. 100x хурдан ажиллах чадвартай.</p>
+                        <div class="product-price">₮8,999,000 <span>₮9,999,000</span></div>
+                    </div>
+                </div>
+
+                <div class="product-card">
+                    <div class="product-image">📱</div>
+                    <div class="product-info">
+                        <span class="product-tag">Хит</span>
+                        <h3 class="product-name">Holo Phone 12</h3>
+                        <p class="product-desc">Голограф дуудлага, 3D харуулах чадвартай утас.</p>
+                        <div class="product-price">₮4,299,000</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GALLERY PAGE -->
+        <div id="gallery" class="page">
+            <h2 class="section-title">🖼️ Зургийн Цомог</h2>
+            <p class="section-subtitle">Бүтээгдэхүүний зургууд</p>
+
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    ⌚
+                    <div class="overlay"><h4>Quantum Watch X</h4></div>
+                </div>
+                <div class="gallery-item">
+                    🎧
+                    <div class="overlay"><h4>Neural Pods</h4></div>
+                </div>
+                <div class="gallery-item">
+                    👓
+                    <div class="overlay"><h4>Vision AR</h4></div>
+                </div>
+                <div class="gallery-item">
+                    🤖
+                    <div class="overlay"><h4>HomeBot</h4></div>
+                </div>
+                <div class="gallery-item">
+                    💻
+                    <div class="overlay"><h4>Quantum Z</h4></div>
+                </div>
+                <div class="gallery-item">
+                    📱
+                    <div class="overlay"><h4>Holo Phone</h4></div>
+                </div>
+                <div class="gallery-item">
+                    🎮
+                    <div class="overlay"><h4>VR Console</h4></div>
+                </div>
+                <div class="gallery-item">
+                    🚁
+                    <div class="overlay"><h4>Drone Pro</h4></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT PAGE -->
+        <div id="contact" class="page">
+            <h2 class="section-title">📞 Холбогдох</h2>
+            <p class="section-subtitle">Бидэнтэй холбогдохыг хүсвэл</p>
+
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>📍 Хаяг</h3>
+                    <div class="contact-item">
+                        <span class="icon">🏢</span>
+                        <div>
+                            <strong>Future Mart HQ</strong><br>
+                            Улаанбаатар, Монгол<br>
+                            Технологийн цогцолбор
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="icon">📞</span>
+                        <div>
+                            <strong>Утас</strong><br>
+                            +976 7000-8888
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="icon">✉️</span>
+                        <div>
+                            <strong>Имэйл</strong><br>
+                            info@futuremart.mn
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <span class="icon">🕐</span>
+                        <div>
+                            <strong>Ажлын цаг</strong><br>
+                            Даваа - Баасан: 09:00 - 18:00<br>
+                            Бямба: 10:00 - 16:00
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form">
+                    <h3 style="font-family: 'Orbitron', sans-serif; margin-bottom: 25px; color: var(--accent);">✉️ Мессеж илгээх</h3>
+                    <form onsubmit="event.preventDefault(); alert('Мессеж илгээгдлээ! Баярлалаа.');">
+                        <div class="form-group">
+                            <label>Нэр</label>
+                            <input type="text" placeholder="Таны нэр" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Имэйл</label>
+                            <input type="email" placeholder="example@email.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Мессеж</label>
+                            <textarea placeholder="Таны мессеж..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn" style="width: 100%;">Илгээх →</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="logo">FUTURE<span>MART</span></div>
+        <p>© 2026 Future Mart. Бүх эрх хуулиар хамгаалагдсан.</p>
+        <p style="margin-top: 5px;">Ирээдүйг бүтээе 🚀</p>
+    </footer>
+
+    <script>
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // Parallax effect on scroll
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            document.querySelector('.bg-grid').style.transform = `translateY(${scrolled * 0.3}px)`;
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+            });
+        });
+    </script>
+</body>
+</html>
